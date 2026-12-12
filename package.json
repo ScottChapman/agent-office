@@ -21,6 +21,7 @@
     "dev": "vite",
     "dev:lan": "vite --host",
     "build": "vite build",
+    "test": "node --test server/architecture.test.mjs src/architecture.test.mjs",
     "start": "vite build && vite preview",
     "status": "node scripts/status.mjs",
     "hooks:install": "node scripts/install-hooks.mjs install",

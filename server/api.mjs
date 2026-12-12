@@ -4,6 +4,8 @@
 //   GET  /api/state            full snapshot
 //   GET  /api/events           live updates (Server-Sent Events)
 //   POST /api/status           {agent, state, text, to?, with?}
+//   GET  /api/architecture     latest infra snapshot, or { snapshot: null }
+//   POST /api/architecture     bearer token; store the latest snapshot
 //   POST /api/usage            manual usage push
 //   POST /api/usage/refresh    re-read Claude Code logs now
 //   GET  /api/team             the team (title, lead, up to 8 agents)
@@ -15,12 +17,13 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { ROOT, loadEnv, readConfig, validateTeam, saveTeam, MAX_AGENTS, TEAM_FILE } from './env.mjs';
 import { readClaudeCodeUsage } from './usage.mjs';
+import { readArchitecture, writeArchitecture, validateArchitecture, readJsonRequest } from './architecture.mjs';
 
 export const STATES = ['working', 'waiting', 'meeting', 'handoff', 'error', 'done', 'idle'];
 const MAX_TEXT = 80;
 const MAX_ACTIVITY = 200;
 
-export function createOfficeApi() {
+export function createOfficeApi(overrides = {}) {
   // Vite restarts its server when the config changes; stop the previous copy first,
   // or its timers keep running and it eats inbox files into an old state.
   globalThis.__officeApiStop?.();
@@ -29,10 +32,10 @@ export function createOfficeApi() {
   const env = loadEnv();
   let config = readConfig();
   let ids = new Set(config.team.map((t) => t.id));
-  const dataDir = path.join(ROOT, 'data');
+  const dataDir = overrides.dataDir || path.join(ROOT, 'data');
   const dataFile = path.join(dataDir, 'state.json');
-  const password = env.OFFICE_PASSWORD || '';
-  const token = env.OFFICE_TOKEN || '';
+  const password = overrides.password !== undefined ? overrides.password : (env.OFFICE_PASSWORD || '');
+  const token = overrides.token !== undefined ? overrides.token : (env.OFFICE_TOKEN || '');
   const sessionValue = password
     ? crypto.createHmac('sha256', 'agent-office').update(password).digest('hex')
     : '';
@@ -163,6 +166,7 @@ export function createOfficeApi() {
   };
   every(scanInbox, 2000);
   globalThis.__officeApiStop = () => {
+    clearTimeout(saveTimer);
     for (const t of timers) clearInterval(t);
     for (const res of clients) { try { res.end(); } catch { /* gone */ } }
     clients.clear();
@@ -217,7 +221,7 @@ ${failed ? '<p>Wrong password.</p>' : ''}<button>Enter</button></form></body></h
         }
         res.statusCode = 303; res.setHeader('Location', '/login?failed'); return res.end();
       }
-      const isPush = req.method === 'POST' && (p === '/api/status' || p.startsWith('/api/usage'));
+      const isPush = req.method === 'POST' && (p === '/api/status' || p === '/api/architecture' || p.startsWith('/api/usage'));
       if (!hasSession(req) && !(isPush && hasToken(req))) {
         if (p.startsWith('/api/')) return json(res, 401, { error: 'locked' });
         res.statusCode = 303; res.setHeader('Location', '/login'); return res.end();
@@ -248,6 +252,23 @@ ${failed ? '<p>Wrong password.</p>' : ''}<button>Enter</button></form></body></h
       if (!b) return json(res, 400, { error: 'invalid JSON' });
       const r = applyStatus(b);
       return r.error ? json(res, 400, r) : json(res, 200, { ok: true, ...r });
+    }
+
+    if (p === '/api/architecture' && req.method === 'GET') return json(res, 200, readArchitecture(dataDir));
+
+    if (p === '/api/architecture' && req.method === 'POST') {
+      const parsed = await readJsonRequest(req);
+      if (parsed.error === 'body too large') return json(res, 413, { error: 'body too large' });
+      if (parsed.error) return json(res, 400, { error: parsed.error });
+      const validated = validateArchitecture(parsed.value);
+      if (validated.error) return json(res, 400, { error: validated.error });
+      const receivedAt = new Date().toISOString();
+      try { writeArchitecture(dataDir, validated.snapshot, receivedAt); }
+      catch (e) {
+        console.warn('[office] architecture save failed:', e.message);
+        return json(res, 500, { error: 'could not store snapshot' });
+      }
+      return json(res, 200, { ok: true, receivedAt });
     }
 
     if (p === '/api/usage' && req.method === 'POST') {

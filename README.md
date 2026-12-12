@@ -223,6 +223,7 @@ status updates to require a token (scripts and the MCP server read it from
 | `GET /api/state` | everything: team, statuses, activity, usage |
 | `GET /api/events` | live updates (Server-Sent Events) |
 | `POST /api/status` | `{agent, state, text?, to?, with?}` |
+| `GET` / `POST /api/architecture` | live infra snapshot. Schema and curl sample: `docs/architecture-api.md` |
 | `GET` / `POST /api/team` | the team (`{title, leadId, team: [{id?, name, role, color, match?}]}`) |
 | `GET` / `POST /api/looks` | Wardrobe looks |
 | `POST /api/usage`, `/api/usage/refresh` | usage reading |
@@ -231,7 +232,7 @@ status updates to require a token (scripts and the MCP server read it from
 
 ```
 office.config.json        defaults: team, title, timing
-data/                     your team, statuses, looks (created on first run, git-ignored)
+data/                     your team, statuses, looks, architecture snapshot (created on first run, git-ignored)
 inbox/                    status files from AIs that write files
 server/                   API, live feed, password lock, usage reader
 mcp/server.mjs            the MCP server

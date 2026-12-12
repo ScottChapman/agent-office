@@ -14,6 +14,9 @@ import { setMaxAnisotropy } from './textures.js';
 import { assignDesks } from './layout.js';
 import { createHDView, HD_SCENES } from './hd/view.js';
 import { makePacer } from './pace.js';
+import { mountArchitecture } from './architecture.js';
+
+mountArchitecture();
 
 // The team lives on the server (set up on the HR page), so load it first.
 // first run: nobody has set up a team yet, so start on the Team page

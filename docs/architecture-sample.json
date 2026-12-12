@@ -1,0 +1,132 @@
+{
+  "capturedAt": "2026-12-12T22:20:00.000Z",
+  "generatedBy": "infra-sre-office-report.py",
+  "host": {
+    "name": "coolify-host",
+    "label": "coolify-host-ts",
+    "plan": "g6-standard-4",
+    "region": "us-ord",
+    "ipv4": "172.236.104.230",
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-151-generic",
+    "cpu": "4 vCPU",
+    "uptime": "10d 6h",
+    "firewall": "coolify-fw · inbound DROP · 80/443 public",
+    "rebootRequired": true,
+    "load": [1.17, 1.81, 1.16],
+    "ram": { "totalMiB": 7941, "usedMiB": 3041, "availableMiB": 4899, "buffCacheMiB": 4868, "swapTotalMiB": 2543, "swapUsedMiB": 487 },
+    "disk": { "mount": "/", "totalGB": 157, "usedGB": 22, "usedPercent": 15 },
+    "tailscale": { "version": "1.106.3", "ip": "100.75.147.9", "name": "coolify-host", "tailnet": "tail9d5909.ts.net" },
+    "volumes": [
+      { "name": "jb-infra-data", "mount": "/var/lib/jumpbox", "sizeGB": 20, "usedGB": 3.8, "usedPercent": 21 },
+      { "name": "obs-data", "mount": "/var/lib/observability", "sizeGB": 20, "usedGB": 2.5, "usedPercent": 14 }
+    ],
+    "images": [
+      { "name": "jb-deb12-b1", "stage": "approved", "sizeMB": 1736, "note": "79 commits before #104" },
+      { "name": "jb-deb12-b2", "stage": "approved", "sizeMB": 1736, "note": "LKG, 75 commits before #104" },
+      { "name": "jb-deb12-b6", "stage": "dev", "sizeMB": 1758, "note": "4 commits after #104" },
+      { "name": "jb-deb12-b7", "stage": "dev", "sizeMB": 1758, "note": "4 commits after #104" },
+      { "name": "jb-smoke-b6", "stage": "untagged", "sizeMB": 2001, "note": "smoke copy" },
+      { "name": "jb-smoke-b7", "stage": "untagged", "sizeMB": 2029, "note": "smoke copy" }
+    ]
+  },
+  "budget": { "monthlyUsd": 100, "currency": "USD" },
+  "costs": [
+    { "id": "instance", "label": "coolify-host", "group": "compute", "monthlyUsd": 48, "detail": "g6-standard-4, us-ord, backups off" },
+    { "id": "volumes", "label": "Block volumes", "group": "storage", "monthlyUsd": 4, "detail": "jb-infra-data 20 GB + obs-data 20 GB" },
+    { "id": "object", "label": "Object storage", "group": "storage", "monthlyUsd": 5, "detail": "chapman-pg-backups" },
+    { "id": "images", "label": "Custom images", "group": "images", "monthlyUsd": 1.08, "detail": "6 images, about 11 GB" }
+  ],
+  "containers": [
+    { "name": "coolify", "image": "coollabsio/coolify:4.7.6", "stack": "Coolify Core", "status": "healthy", "ramMiB": 201, "capMiB": null, "nodeId": "coolify-core" },
+    { "name": "coolify-db", "image": "postgres:15-alpine", "stack": "Coolify Core", "status": "healthy", "ramMiB": 49, "capMiB": null, "nodeId": "coolify-core" },
+    { "name": "coolify-redis", "image": "redis:7-alpine", "stack": "Coolify Core", "status": "healthy", "ramMiB": 7, "capMiB": null, "nodeId": "coolify-core" },
+    { "name": "coolify-proxy", "image": "traefik:v3.7", "stack": "Coolify Core", "status": "healthy", "ramMiB": 60, "capMiB": null, "nodeId": "proxy" },
+    { "name": "coolify-proxy-error-pages", "image": "busybox:musl", "stack": "Coolify Core", "status": "running", "ramMiB": 0.4, "capMiB": null, "nodeId": "proxy" },
+    { "name": "coolify-sentinel", "image": "coollabsio/sentinel:1.1.10", "stack": "Coolify Core", "status": "healthy", "ramMiB": 7, "capMiB": null, "nodeId": "coolify-core" },
+    { "name": "steward-web", "image": "ghcr.io/scottchapman/chapman-steward:latest", "stack": "Other Apps", "status": "healthy", "ramMiB": 149, "capMiB": 512, "nodeId": "steward" },
+    { "name": "steward-pg", "image": "postgres", "stack": "Other Apps", "status": "healthy", "ramMiB": 29, "capMiB": 384, "nodeId": "steward" },
+    { "name": "fw-mcp-auth", "image": "coolify-built", "stack": "Other Apps", "status": "healthy", "ramMiB": 17, "capMiB": 128, "nodeId": "fw-mcp" },
+    { "name": "firewalla-mcp", "image": "amittell/firewalla-mcp-server:2.1.1", "stack": "Other Apps", "status": "healthy", "ramMiB": 28, "capMiB": 256, "nodeId": "fw-mcp" },
+    { "name": "otel-lgtm", "image": "grafana/otel-lgtm:0.41.0", "stack": "Other Apps", "status": "healthy", "ramMiB": 850, "capMiB": 1536, "nodeId": "observability" },
+    { "name": "agent-office", "image": "coolify-built", "stack": "Other Apps", "status": "running", "ramMiB": 35, "capMiB": 256, "nodeId": "office" },
+    { "name": "poc-jenkins", "image": "jumpbox-poc-controller:91d2825", "stack": "PoC Stack", "status": "running", "ramMiB": 518, "capMiB": 1280, "nodeId": "poc-stack" },
+    { "name": "poc-temporal", "image": "temporalio/auto-setup:1.29.7", "stack": "PoC Stack", "status": "running", "ramMiB": 118, "capMiB": 896, "nodeId": "poc-stack" },
+    { "name": "poc-postgres", "image": "postgres:16", "stack": "PoC Stack", "status": "running", "ramMiB": 110, "capMiB": 512, "nodeId": "poc-stack" },
+    { "name": "poc-console", "image": "jumpbox-poc-controller", "stack": "PoC Stack", "status": "running", "ramMiB": 80, "capMiB": 256, "nodeId": "poc-stack" },
+    { "name": "poc-support", "image": "jumpbox-poc-controller", "stack": "PoC Stack", "status": "running", "ramMiB": 73, "capMiB": 192, "nodeId": "poc-stack" },
+    { "name": "poc-worker", "image": "jumpbox-poc-controller", "stack": "PoC Stack", "status": "running", "ramMiB": 66, "capMiB": 448, "nodeId": "poc-stack" },
+    { "name": "poc-temporal-otel", "image": "jumpbox-poc-temporal-otel", "stack": "PoC Stack", "status": "running", "ramMiB": 67, "capMiB": 256, "nodeId": "poc-stack" },
+    { "name": "poc-dashboard", "image": "jumpbox-poc-dashboard", "stack": "PoC Stack", "status": "running", "ramMiB": 38, "capMiB": 64, "nodeId": "poc-stack" },
+    { "name": "poc-temporal-flow-api", "image": "jumpbox-poc-flow-api", "stack": "PoC Stack", "status": "running", "ramMiB": 31, "capMiB": 192, "nodeId": "poc-stack" },
+    { "name": "poc-temporal-ui", "image": "temporalio/ui:2.58.1", "stack": "PoC Stack", "status": "running", "ramMiB": 7, "capMiB": 192, "nodeId": "poc-stack" },
+    { "name": "poc-temporal-flow", "image": "jumpbox-poc-flow", "stack": "PoC Stack", "status": "running", "ramMiB": 6, "capMiB": 64, "nodeId": "poc-stack" },
+    { "name": "poc-target", "image": "linuxserver/openssh-server", "stack": "PoC Stack", "status": "running", "ramMiB": 8, "capMiB": 64, "nodeId": "poc-stack" },
+    { "name": "poc-oauth2-proxy", "image": "oauth2-proxy:v7.15.6", "stack": "PoC Stack", "status": "running", "ramMiB": 5, "capMiB": 64, "nodeId": "poc-auth" }
+  ],
+  "certs": [
+    { "id": "le-coolify", "name": "coolify.scottchapman.us", "kind": "letsencrypt", "hosts": ["coolify.scottchapman.us", "grafana.poc.scottchapman.us", "temporal.poc.scottchapman.us", "console.poc.scottchapman.us", "poc.scottchapman.us", "flow.poc.scottchapman.us", "flow-api.poc.scottchapman.us", "jenkins.poc.scottchapman.us"], "notAfter": "2027-02-17T22:48:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "le-auth", "name": "auth.poc.scottchapman.us", "kind": "letsencrypt", "hosts": ["auth.poc.scottchapman.us"], "notAfter": "2027-02-17T23:01:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "le-grafana", "name": "grafana.scottchapman.us", "kind": "letsencrypt", "hosts": ["grafana.scottchapman.us"], "notAfter": "2027-02-17T23:44:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "le-fw", "name": "fw-mcp.scottchapman.us", "kind": "letsencrypt", "hosts": ["fw-mcp.scottchapman.us"], "notAfter": "2027-03-01T16:30:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "le-steward", "name": "steward.chapman.us", "kind": "letsencrypt", "hosts": ["steward.chapman.us"], "notAfter": "2027-03-02T03:36:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "le-support", "name": "support.poc.scottchapman.us", "kind": "letsencrypt", "hosts": ["support.poc.scottchapman.us"], "notAfter": "2027-03-10T00:32:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "le-office", "name": "office.scottchapman.us", "kind": "letsencrypt", "hosts": ["office.scottchapman.us"], "notAfter": "2027-03-12T21:00:00.000Z", "issuer": "Let's Encrypt", "autoRenew": true },
+    { "id": "otel-server", "name": "temporal-otel.poc", "kind": "internal", "hosts": ["temporal-otel.poc"], "notAfter": "2027-12-10T01:27:00.000Z", "issuer": "Jumpbox PoC Log CA", "autoRenew": false },
+    { "id": "otel-ca", "name": "Jumpbox PoC Log CA", "kind": "internal", "notAfter": "2031-12-09T01:27:00.000Z", "issuer": "self-signed", "autoRenew": false, "note": "Internal CA" }
+  ],
+  "endpoints": [
+    { "service": "Steward", "hostname": "steward.chapman.us", "nodeId": "steward", "containers": ["steward-web", "steward-pg"], "port": 3000, "exposure": "Traefik 443", "health": "200" },
+    { "service": "Coolify", "hostname": "coolify.scottchapman.us", "nodeId": "coolify-core", "containers": ["coolify"], "port": 8080, "exposure": "Traefik 443", "health": "302" },
+    { "service": "Agent Office", "hostname": "office.scottchapman.us", "nodeId": "office", "containers": ["agent-office"], "port": 5180, "exposure": "Traefik 443", "health": "303" },
+    { "service": "Firewalla MCP", "hostname": "fw-mcp.scottchapman.us", "nodeId": "fw-mcp", "containers": ["fw-mcp-auth", "firewalla-mcp"], "port": 8080, "exposure": "Traefik 443", "health": "401" },
+    { "service": "Grafana", "hostname": "grafana.scottchapman.us", "nodeId": "observability", "containers": ["otel-lgtm"], "port": 3000, "exposure": "Traefik 443", "health": "302" },
+    { "service": "PoC auth", "hostname": "auth.poc.scottchapman.us", "nodeId": "poc-auth", "containers": ["poc-oauth2-proxy"], "port": 4180, "exposure": "Traefik 443", "health": "302" },
+    { "service": "PoC dashboard", "hostname": "poc.scottchapman.us", "nodeId": "poc-stack", "containers": ["poc-dashboard"], "port": 8080, "exposure": "Traefik 443", "health": "302" },
+    { "service": "PoC Jenkins", "hostname": "jenkins.poc.scottchapman.us", "nodeId": "poc-stack", "containers": ["poc-jenkins"], "port": 8080, "exposure": "Traefik 443", "health": "302" }
+  ],
+  "topology": {
+    "nodes": [
+      { "id": "dns", "label": "Linode DNS", "layer": "edge", "detail": "scottchapman.us · chapman.us" },
+      { "id": "firewall", "label": "Cloud Firewall", "layer": "edge", "detail": "coolify-fw · 80/443 public" },
+      { "id": "tailscale", "label": "Tailscale", "layer": "edge", "detail": "tail9d5909.ts.net" },
+      { "id": "proxy", "label": "coolify-proxy", "layer": "proxy", "detail": "Traefik v3.7 · Let's Encrypt" },
+      { "id": "coolify-core", "label": "Coolify Core", "layer": "core", "detail": "coolify · db · redis · sentinel" },
+      { "id": "steward", "label": "Steward", "layer": "apps", "detail": "steward.chapman.us" },
+      { "id": "office", "label": "Agent Office", "layer": "apps", "detail": "office.scottchapman.us" },
+      { "id": "fw-mcp", "label": "Firewalla MCP", "layer": "apps", "detail": "fw-mcp.scottchapman.us" },
+      { "id": "observability", "label": "Observability", "layer": "apps", "detail": "grafana.scottchapman.us" },
+      { "id": "poc-auth", "label": "PoC Auth", "layer": "apps", "detail": "oauth2-proxy · Google" },
+      { "id": "poc-stack", "label": "Jumpbox PoC", "layer": "apps", "detail": "temporal · jenkins · worker" },
+      { "id": "host-os", "label": "Host OS & Timers", "layer": "host", "detail": "Ubuntu 24.04 · 10m reporter" },
+      { "id": "linode-storage", "label": "Linode Storage", "layer": "host", "detail": "volumes · images · backups" }
+    ],
+    "edges": [
+      { "from": "dns", "to": "firewall" },
+      { "from": "firewall", "to": "proxy" },
+      { "from": "tailscale", "to": "host-os" },
+      { "from": "proxy", "to": "coolify-core" },
+      { "from": "proxy", "to": "steward" },
+      { "from": "proxy", "to": "office" },
+      { "from": "proxy", "to": "fw-mcp" },
+      { "from": "proxy", "to": "observability" },
+      { "from": "proxy", "to": "poc-auth" },
+      { "from": "poc-auth", "to": "poc-stack" },
+      { "from": "poc-stack", "to": "observability", "label": "OTLP" },
+      { "from": "host-os", "to": "linode-storage" },
+      { "from": "poc-stack", "to": "linode-storage", "label": "volumes", "dashed": true }
+    ]
+  },
+  "watchlist": [
+    { "id": "office-dns", "title": "office.scottchapman.us DNS", "status": "Live", "priority": "info", "detail": "A record is published and the Let's Encrypt certificate is issued." },
+    { "id": "images-104", "title": "Approved images are pre-#104", "status": "Needs Window", "priority": "high", "detail": "Approved b1 and b2 are behind the #104 merge. Promoting a newer image needs approval." },
+    { "id": "reboot", "title": "Reboot pending on coolify-host", "status": "Needs Window", "priority": "med", "detail": "A kernel update is staged. Reboot restarts every container." },
+    { "id": "syslog-6514", "title": "Syslog 6514 vs cloud firewall", "status": "Check Later", "priority": "med", "detail": "The host publishes 6514, and coolify-fw does not allow it from the internet." },
+    { "id": "uncapped-core", "title": "Coolify core is uncapped", "status": "Optional", "priority": "low", "detail": "Six core containers have no memory cap. Live use is about 325 MiB." },
+    { "id": "otel-ram", "title": "otel-lgtm memory headroom", "status": "Check Later", "priority": "low", "detail": "About 55% of its 1536 MiB cap. Watch it if Loki ingest grows." },
+    { "id": "office-dev", "title": "Office container serves Vite", "status": "Check Later", "priority": "low", "detail": "Confirm whether a production build is intended." },
+    { "id": "image-cleanup", "title": "Untagged smoke images", "status": "Optional", "priority": "low", "detail": "Two jb-smoke images are about 4 GB. Cleanup needs approval." },
+    { "id": "vercel-neon", "title": "Retire legacy Vercel and Neon", "status": "Deferred", "priority": "info", "detail": "chapman-steward on Vercel is the legacy copy. Confirm no remaining dependency before deleting." },
+    { "id": "backups", "title": "Host backups are off", "status": "Check Later", "priority": "low", "detail": "Postgres dumps go to chapman-pg-backups. Confirm the latest object before relying on it." }
+  ]
+}
